@@ -1,0 +1,16 @@
+# Local lab database. The password is never stored in this repo:
+# set MSSQL_SA_PASSWORD in your shell before `docker compose up -d`.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in your shell}
+    ports:
+      - "1433:1433"
+    volumes:
+      - dbdata:/var/opt/mssql
+      - ./db:/scripts:ro
+
+volumes:
+  dbdata:
