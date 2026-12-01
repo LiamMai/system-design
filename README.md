@@ -21,6 +21,8 @@ Each topic is a system design lab with real numbers:
 
 ![Product search response time vs users at once, before the fix](docs/img/topic1-before.svg)
 
+_**Median** = the middle wait time: half of the requests were faster. **p95** = 95% of the requests were faster; the slowest 5% waited longer._
+
 With 50 users searching at once, half of them wait **13 s or more**, and 5% of requests fail.
 The API never does more than **~3.3 searches per second**, however many users come. Details: [docs/01-slow-query.md](docs/01-slow-query.md).
 
