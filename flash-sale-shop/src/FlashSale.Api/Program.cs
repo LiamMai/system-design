@@ -11,6 +11,9 @@ builder.Services.AddDbContext<ShopDbContext>(options =>
     if (builder.Environment.IsDevelopment()) options.EnableSensitiveDataLogging();
 });
 
+// Readable JSON in the browser and curl: one field per line.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.WriteIndented = true);
+
 var app = builder.Build();
 
 const int PageSize = 20;
@@ -26,7 +29,8 @@ app.MapGet("/products/search", async (string? q, string? category, int? page, Sh
     var items = await ProductSearch.Page(query, currentPage, PageSize).ToListAsync();
 
     stopwatch.Stop();
-    return Results.Ok(new SearchResult(total, currentPage, stopwatch.ElapsedMilliseconds, items));
+    var totalPages = (total + PageSize - 1) / PageSize;
+    return Results.Ok(new SearchResult(total, currentPage, PageSize, totalPages, stopwatch.ElapsedMilliseconds, items));
 });
 
 // Lesson 2: the SQL EF Core would send for the page query, without running it.
@@ -34,7 +38,14 @@ app.MapGet("/products/search/sql", (string? q, string? category, int? page, Shop
 {
     var currentPage = ProductSearch.NormalizePage(page);
     var pageSql = ProductSearch.Page(ProductSearch.Filter(db, q, category), currentPage, PageSize).ToQueryString();
-    return Results.Text(pageSql);
+    return Results.Text(
+        "-- Page query: built by ToQueryString(), NOT run.
+" +
+        "-- The COUNT query is not here: CountAsync() runs at once. Call /products/search and read the API log.
+
+" +
+        pageSql + "
+");
 });
 
 app.Run();
@@ -68,7 +79,7 @@ public sealed class Product
     public DateTime CreatedAt { get; init; }
 }
 
-public sealed record SearchResult(int Total, int Page, long ElapsedMs, IReadOnlyList<Product> Items);
+public sealed record SearchResult(int Total, int Page, int PageSize, int TotalPages, long ElapsedMs, IReadOnlyList<Product> Items);
 
 public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(options)
 {
