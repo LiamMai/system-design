@@ -39,13 +39,9 @@ app.MapGet("/products/search/sql", (string? q, string? category, int? page, Shop
     var currentPage = ProductSearch.NormalizePage(page);
     var pageSql = ProductSearch.Page(ProductSearch.Filter(db, q, category), currentPage, PageSize).ToQueryString();
     return Results.Text(
-        "-- Page query: built by ToQueryString(), NOT run.
-" +
-        "-- The COUNT query is not here: CountAsync() runs at once. Call /products/search and read the API log.
-
-" +
-        pageSql + "
-");
+        "-- Page query: built by ToQueryString(), NOT run.\n" +
+        "-- The COUNT query is not here: CountAsync() runs at once. Call /products/search and read the API log.\n\n" +
+        pageSql + "\n");
 });
 
 app.Run();
