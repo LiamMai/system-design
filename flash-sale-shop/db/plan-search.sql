@@ -10,7 +10,7 @@ DECLARE @category NVARCHAR(50)  = NULL;        -- try N'Electronics'
 DECLARE @skip     INT           = 9980;        -- page 500: (500 - 1) * 20
 DECLARE @take     INT           = 20;
 
-DBCC DROPCLEANBUFFERS WITH NO_INFOMSGS;        -- cold cache, so every run starts the same
+CHECKPOINT; DBCC DROPCLEANBUFFERS WITH NO_INFOMSGS;  -- try to start from a cold cache (needs sysadmin)
 
 SET STATISTICS IO ON;      -- "logical reads" = 8 KB pages read
 SET STATISTICS TIME ON;    -- CPU + elapsed ms

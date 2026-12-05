@@ -17,7 +17,7 @@ const maxReads = Math.max(...runs.map((r) => r.reads), 1);
 let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="Segoe UI, Arial, sans-serif">`;
 s += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
 s += `<text x="20" y="30" font-size="18" font-weight="600" fill="#1f2328">Product search: pages SQL Server reads (COUNT + page query)</text>`;
-s += `<text x="20" y="52" font-size="13" fill="#59636e">1,000,000 products · cold cache · SET STATISTICS IO / TIME / PROFILE · 1 page = 8 KB</text>`;
+s += `<text x="20" y="52" font-size="13" fill="#59636e">1,000,000 products · SET STATISTICS IO / TIME / PROFILE · 1 page = 8 KB</text>`;
 runs.forEach((r, i) => {
   const y = T + i * rowH, w = Math.max(2, (r.reads / maxReads) * barMax);
   s += `<text x="${L - 10}" y="${y + 20}" font-size="13" text-anchor="end" font-weight="600" fill="#1f2328">${r.name}</text>`;
