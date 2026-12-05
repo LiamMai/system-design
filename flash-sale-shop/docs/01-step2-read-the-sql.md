@@ -39,7 +39,7 @@ Terminal 2: see the plan + the cost, save it to a file:
 
 ```powershell
 cd D:\Code\system-design\flash-sale-shop
-docker compose exec db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$env:MSSQL_SA_PASSWORD" -C -W -i /scripts/plan-search.sql > docs/topic1/plan-1-no-index.txt
+docker compose exec db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$env:MSSQL_SA_PASSWORD" -C -W -i /scripts/plan-search.sql | Out-File -Encoding utf8 docs/topic1/plan-1-no-index.txt
 node db/plan-chart.js
 ```
 
