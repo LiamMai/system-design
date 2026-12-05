@@ -5,33 +5,58 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Connection string comes from the environment (ConnectionStrings__Default), never from a file in the repo.
 builder.Services.AddDbContext<ShopDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default"));
+    // Lesson 2: show the parameter values (e.g. '%Camera%') in the SQL log. Local lab only.
+    if (builder.Environment.IsDevelopment()) options.EnableSensitiveDataLogging();
+});
 
 var app = builder.Build();
+
+const int PageSize = 20;
 
 // Lab topic 1: the slow search. Do not fix it yet: measure it first.
 app.MapGet("/products/search", async (string? q, string? category, int? page, ShopDbContext db) =>
 {
-    const int pageSize = 20;
-    var currentPage = page is null or < 1 ? 1 : page.Value;
+    var currentPage = ProductSearch.NormalizePage(page);
     var stopwatch = Stopwatch.StartNew();
 
-    var query = db.Products.AsQueryable();
-    if (!string.IsNullOrWhiteSpace(q)) query = query.Where(p => p.Name.Contains(q));
-    if (!string.IsNullOrWhiteSpace(category)) query = query.Where(p => p.Category == category);
-
+    var query = ProductSearch.Filter(db, q, category);
     var total = await query.CountAsync();
-    var items = await query
-        .OrderBy(p => p.Price)
-        .Skip((currentPage - 1) * pageSize)
-        .Take(pageSize)
-        .ToListAsync();
+    var items = await ProductSearch.Page(query, currentPage, PageSize).ToListAsync();
 
     stopwatch.Stop();
     return Results.Ok(new SearchResult(total, currentPage, stopwatch.ElapsedMilliseconds, items));
 });
 
+// Lesson 2: the SQL EF Core would send for the page query, without running it.
+app.MapGet("/products/search/sql", (string? q, string? category, int? page, ShopDbContext db) =>
+{
+    var currentPage = ProductSearch.NormalizePage(page);
+    var pageSql = ProductSearch.Page(ProductSearch.Filter(db, q, category), currentPage, PageSize).ToQueryString();
+    return Results.Text(pageSql);
+});
+
 app.Run();
+
+/// <summary>One place for the search query, so /search and /search/sql always build the same SQL.</summary>
+public static class ProductSearch
+{
+    public static int NormalizePage(int? page) => page is null or < 1 ? 1 : page.Value;
+
+    public static IQueryable<Product> Filter(ShopDbContext db, string? q, string? category)
+    {
+        var query = db.Products.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(q)) query = query.Where(p => p.Name.Contains(q));
+        if (!string.IsNullOrWhiteSpace(category)) query = query.Where(p => p.Category == category);
+        return query;
+    }
+
+    public static IQueryable<Product> Page(IQueryable<Product> query, int page, int pageSize) =>
+        query.OrderBy(p => p.Price)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize);
+}
 
 public sealed class Product
 {
