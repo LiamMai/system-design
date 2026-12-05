@@ -19,7 +19,7 @@ flowchart LR
 Terminal 1: start the database and the API (same as [the main README](../README.md); seed the data first if you have not):
 
 ```powershell
-cd D:\Code\system-design\flash-sale-shop
+cd flash-sale-shop   # from the repo root
 $env:MSSQL_SA_PASSWORD = "<your local password>"
 docker compose up -d
 $env:ConnectionStrings__Default = "Server=localhost,1433;Database=FlashSale;User Id=sa;Password=$env:MSSQL_SA_PASSWORD;TrustServerCertificate=True"
@@ -38,7 +38,7 @@ curl.exe -s -o NUL "http://localhost:5044/products/search?q=Camera&page=500"
 Terminal 2: see the plan + the cost, save it to a file:
 
 ```powershell
-cd D:\Code\system-design\flash-sale-shop
+cd flash-sale-shop   # from the repo root
 docker compose exec db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$env:MSSQL_SA_PASSWORD" -C -W -i /scripts/plan-search.sql | Out-File -Encoding utf8 -Width 4000 docs/topic1/plan-1-no-index.txt
 node db/plan-chart.js
 ```
