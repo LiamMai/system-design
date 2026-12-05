@@ -1,4 +1,4 @@
-# Topic 1, step 2: read the SQL EF Core sends (lesson 2 demo)
+# Topic 1, step 2: read the SQL EF Core sends
 
 **Idea:** before you fix a slow query, look at **what SQL runs** and **how the database runs it**.
 LINQ hides both. Guessing the fix without them is guessing.
@@ -16,7 +16,7 @@ flowchart LR
 
 ## 1. Run
 
-Terminal 1: the database and the API (same as the main README):
+Terminal 1: start the database and the API (same as [the main README](../README.md); seed the data first if you have not):
 
 ```powershell
 cd D:\Code\system-design\flash-sale-shop
@@ -60,11 +60,13 @@ Pick **one**, run the plan script again, and save it as a **new** file (`plan-2-
 
 ## 4. What happened
 
-_(Liam's result, written after the run: what you changed, reads before → after, plan before → after, why.)_
+Write down 4 things: what you changed, reads before → after, plan before → after, and **why** it changed (or why not).
+
+_Our run: added after the fix is measured (see [01-slow-query.md](01-slow-query.md))._
 
 ## Proof
 
-- SQL sent: `docs/topic1/plan-*.txt` (real output) · chart: `docs/img/topic1-reads.svg` (from your run).
+- Real output: `docs/topic1/plan-*.txt` · chart: `docs/img/topic1-reads.svg` (rebuilt from the plan files each run).
 - EF Core docs: `ToQueryString` lets you see "the SQL that the query would execute" ([EF Core 5.0 what's new](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-5.0/whatsnew#simple-logging-and-improved-diagnostics)).
 - Parameter values in the log: `EnableSensitiveDataLogging()` ([EF Core simple logging](https://learn.microsoft.com/en-us/ef/core/logging-events-diagnostics/simple-logging)). Local lab only: never in production.
 - SQL Server docs: `logical reads` = "Number of pages read from the data cache." ([SET STATISTICS IO](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-statistics-io-transact-sql))
