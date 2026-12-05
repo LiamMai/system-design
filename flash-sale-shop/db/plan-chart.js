@@ -8,7 +8,7 @@ const runs = fs.readdirSync(dir).filter((f) => /^plan-.*\.txt$/.test(f)).sort().
   const ms = [...text.matchAll(/Execution Times:\s*CPU time = \d+ ms,\s*elapsed time = (\d+) ms/g)]
     .reduce((s, m) => s + Number(m[1]), 0);
   const ops = ['Clustered Index Scan', 'Index Seek', 'Index Scan', 'Sort', 'Key Lookup']
-    .filter((op) => new RegExp(`\|--${op}\(`).test(text) || text.includes(`--${op}(`));
+    .filter((op) => text.includes(`--${op}(`));
   return { name: f.replace(/^plan-|\.txt$/g, ''), reads, ms, ops };
 });
 if (runs.length === 0) throw new Error(`no ${dir}/plan-*.txt files yet: run db/plan-search.sql first`);
