@@ -28,7 +28,7 @@ SELECT [p].[Id], [p].[Category], [p].[CreatedAt], [p].[Name], [p].[Price], [p].[
 FROM [Products] AS [p]
 WHERE [p].[Name] LIKE @q ESCAPE N'\'
   AND (@category IS NULL OR [p].[Category] = @category)
-ORDER BY [p].[Price]
+ORDER BY [p].[Price], [p].[Id]
 OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY
 OPTION (RECOMPILE);
 

@@ -61,6 +61,7 @@ public static class ProductSearch
 
     public static IQueryable<Product> Page(IQueryable<Product> query, int page, int pageSize) =>
         query.OrderBy(p => p.Price)
+            .ThenBy(p => p.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize);
 }
@@ -89,6 +90,9 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
             e.Property(p => p.Name).HasMaxLength(200);
             e.Property(p => p.Category).HasMaxLength(50);
             e.Property(p => p.Price).HasPrecision(10, 2);
+            e.HasIndex(p => new { p.Category, p.Price })
+            .IncludeProperties(p => p.Name)
+            .HasDatabaseName("IX_Products_Category_Price");
         });
     }
 }
