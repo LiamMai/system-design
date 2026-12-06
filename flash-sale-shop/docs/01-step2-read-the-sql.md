@@ -62,7 +62,14 @@ Pick **one**, run the plan script again, and save it as a **new** file (`plan-2-
 
 Write down 4 things: what you changed, reads before → after, plan before → after, and **why** it changed (or why not).
 
-_Our run: added after the fix is measured (see [01-slow-query.md](01-slow-query.md))._
+_Our run:_
+
+| Changed | Reads before → after | Plan before → after | Why |
+|---|---|---|---|
+| `@category = N'Electronics'` (no index) | 23,702 → 23,702 | Clustered Index Scan → same | No index on Category: SQL Server must still read every row to check it. Time fell (350 → 82 ms) only because fewer rows matched, so there was less to count and sort. |
+| + index `(Category, Price) INCLUDE (Name)` | 23,702 → 13,726 | COUNT: Scan → **Index Seek** · page: still Scan + Sort | The COUNT is covered by the index (1,875 reads). The page query needs `Stock` and `CreatedAt`, which are not in the index, so SQL Server chose a full scan over ~10,000 key lookups. |
+
+Lesson: an index only helps a query it **covers** (or one that needs few lookups).
 
 ## Proof
 
